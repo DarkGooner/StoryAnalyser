@@ -1,0 +1,103 @@
+name: Build and release APKs
+
+# Every push to master builds signed release APKs.
+# When versionName in app/build.gradle.kts has no release yet, they are also published as v<versionName>.
+on:
+  push:
+    branches: [master]
+    paths-ignore: ["**.md"]
+  workflow_dispatch:
+
+permissions:
+  contents: write # create the tag and the release
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Read version
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          name=$(sed -nE 's/^[[:space:]]*versionName = "([^"]+)".*/\1/p' app/build.gradle.kts)
+          code=$(sed -nE 's/^[[:space:]]*versionCode = ([0-9]+).*/\1/p' app/build.gradle.kts)
+          if ! [[ "$name" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "$code" =~ ^[0-9]+$ ]]; then
+            echo "::error::Need versionName as MAJOR.MINOR.PATCH and a numeric versionCode, got '$name' ($code)"
+            exit 1
+          fi
+          # An API error stops the run here, so it can't be mistaken for "not released yet"
+          tags=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[].tag_name')
+          if grep -qxF "v$name" <<< "$tags"; then new=false; else new=true; fi
+          {
+            echo "name=$name"
+            echo "code=$code"
+            echo "new=$new"
+          } >> "$GITHUB_OUTPUT"
+          echo "Version $name ($code), new release: $new" >> "$GITHUB_STEP_SUMMARY"
+
+      # Uses the key in app/keystore, unless a private one is set in the repository secrets.
+      - name: Build signed APKs
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          signing=()
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            base64 -d <<< "$KEYSTORE_BASE64" > "$RUNNER_TEMP/release.keystore"
+            signing=(
+              "-Pandroid.injected.signing.store.file=$RUNNER_TEMP/release.keystore"
+              "-Pandroid.injected.signing.store.password=$KEYSTORE_PASSWORD"
+              "-Pandroid.injected.signing.key.alias=$KEY_ALIAS"
+              "-Pandroid.injected.signing.key.password=$KEY_PASSWORD"
+            )
+          fi
+          chmod +x gradlew
+          ./gradlew :app:assembleRelease --no-configuration-cache --stacktrace "${signing[@]}"
+
+      - name: Check signatures and name the APKs
+        env:
+          VERSION: ${{ steps.version.outputs.name }}
+        run: |
+          apksigner=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          mkdir -p dist
+          for abi in arm64-v8a armeabi-v7a; do
+            apk="dist/StoryAnalyser-$VERSION-$abi.apk"
+            cp "app/build/outputs/apk/release/app-$abi-release.apk" "$apk"
+            "$apksigner" verify --print-certs "$apk"
+          done
+          (cd dist && sha256sum ./*.apk | tee SHA256SUMS.txt)
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: StoryAnalyser-${{ steps.version.outputs.name }}-${{ github.run_number }}
+          path: |
+            dist/
+            app/build/outputs/mapping/release/mapping.txt
+          if-no-files-found: error
+
+      - name: Publish release
+        if: steps.version.outputs.new == 'true' && github.ref == 'refs/heads/master'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.name }}
+        run: |
+          gh release create "v$VERSION" dist/* \
+            --target "$GITHUB_SHA" \
+            --title "Story Analyser $VERSION" \
+            --generate-notes
