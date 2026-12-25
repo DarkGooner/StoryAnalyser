@@ -1,0 +1,19 @@
+{
+  "name": "deepseek-web-bridge",
+  "version": "1.2.0",
+  "private": true,
+  "description": "Local DeepSeek Web chat completions with a write-before-forward reply archive",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test",
+    "demo": "node server.js --demo"
+  },
+  "dependencies": {
+    "playwright-core": "1.62.1",
+    "ssh2": "2.0.0"
+  }
+}

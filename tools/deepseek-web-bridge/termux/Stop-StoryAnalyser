@@ -1,0 +1,4 @@
+#!/data/data/com.termux/files/usr/bin/bash
+set -eu
+base="$HOME/.local/share/story-link"
+ssh -F /dev/null -S "$base/session" -O exit "story@$(cat "$base/address")" 2>/dev/null || echo 'Already stopped.'

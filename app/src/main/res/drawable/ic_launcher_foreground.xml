@@ -1,0 +1,10 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- relationship graph: protagonist node glowing, three linked nodes -->
+    <path android:strokeColor="#5D5294" android:strokeWidth="2.5" android:pathData="M54,54L34,38M54,54L74,38M54,54L54,78" />
+    <path android:fillColor="#2B2741" android:strokeColor="#9184D9" android:strokeWidth="3" android:pathData="M54,54m-9,0a9,9 0,1 1,18 0a9,9 0,1 1,-18 0" />
+    <path android:fillColor="#E5B568" android:pathData="M34,38m-5.5,0a5.5,5.5 0,1 1,11 0a5.5,5.5 0,1 1,-11 0" />
+    <path android:fillColor="#EB8AB9" android:pathData="M74,38m-5.5,0a5.5,5.5 0,1 1,11 0a5.5,5.5 0,1 1,-11 0" />
+    <path android:fillColor="#73D0B1" android:pathData="M54,78m-5.5,0a5.5,5.5 0,1 1,11 0a5.5,5.5 0,1 1,-11 0" />
+</vector>
