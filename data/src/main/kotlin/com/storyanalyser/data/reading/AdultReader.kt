@@ -2,8 +2,13 @@ package com.storyanalyser.data.reading
 
 import com.storyanalyser.data.AdultScene
 import com.storyanalyser.data.ai.ChatMessage
+import com.storyanalyser.data.db.RelationshipEntity
 import com.storyanalyser.data.db.StoryDatabase
 import com.storyanalyser.data.scan.IrStore
+import com.storyanalyser.domain.AdultCategory
+import com.storyanalyser.domain.AdultClassifier
+import com.storyanalyser.domain.CastInfo
+import com.storyanalyser.domain.RelationType
 import com.storyanalyser.domain.TimelineKind
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -24,6 +29,7 @@ class AdultReader(private val db: StoryDatabase, private val ir: IrStore, privat
         val game = dao.game(gameId) ?: error("The game is gone")
         if (pool.readers.isEmpty()) error("No AI model is connected")
         val (cast, castList) = reader.cast(gameId)
+        val place = place(gameId, cast)
         status("Preparing the story")
         val lines = reader.transcript(gameId, cast)
         if (lines.none { !it.scene }) error("There is no text to read")
@@ -38,17 +44,56 @@ class AdultReader(private val db: StoryDatabase, private val ir: IrStore, privat
             ir.writeAdultNotes(gameId, n.toJson()); changed(n)
         }
         try {
-            read(game.displayName, n, cast, castList, lines, ranges, status, lock, ::save)
+            read(game.displayName, n, cast, castList, lines, ranges, place, status, lock, ::save)
             candidates(gameId, n)
             n.stage = AdultNotes.Stage.CHECKING
-            check(gameId, game.displayName, n, cast, lines, status, lock, ::save)
+            check(gameId, game.displayName, n, cast, lines, place, status, lock, ::save)
             n.stage = AdultNotes.Stage.DONE
         } finally { withContext(NonCancellable) { lock.withLock { save() } } }
         n
     }
 
+    /** The default protagonist, their partners and family, and ties the story reading already wrote down. */
+    private class Place(val around: String, val hero: String?, val info: CastInfo, val cast: Cast)
+
+    private fun place(gameId: Long, cast: Cast): Place {
+        val hero = dao.game(gameId)?.protagonistKey?.takeIf { it in cast.names }
+        val rels = dao.relationshipsOf(gameId)
+        val notes = StoryNotes.fromJson(ir.readStoryNotes(gameId))
+        val partners = LinkedHashSet<String>()
+        val partnerNames = ArrayList<String>()
+        val familyPairs = HashSet<Set<String>>()
+        val familyNames = ArrayList<String>()
+        fun other(r: RelationshipEntity) = if (r.fromKey == hero) r.toKey else r.fromKey
+        fun addPartner(key: String, role: String) {
+            if (hero == null || key == hero || key !in cast.names || !partners.add(key)) return
+            partnerNames += "${cast.name(key)} (${role.ifBlank { "partner" }})"
+        }
+        fun addFamily(key: String, role: String) {
+            if (hero == null || key == hero || key !in cast.names || !familyPairs.add(setOf(hero, key))) return
+            familyNames += "${cast.name(key)} (${role.ifBlank { "family" }})"
+        }
+        if (hero != null) {
+            for (r in rels) if (r.fromKey == hero || r.toKey == hero) {
+                val kinds = RelationType.guessAll(r.label)
+                if (r.type == "romance" || RelationType.ROMANCE in kinds) addPartner(other(r), r.label)
+                if (r.type == "family" || RelationType.FAMILY in kinds) addFamily(other(r), r.label)
+            }
+            notes?.links?.forEach { l ->
+                if (hero !in l.pair || l.checked == "doubt") return@forEach
+                val key = if (l.a == hero) l.b else l.a
+                val role = if (l.a == hero) l.bIs else l.aIs
+                if (l.kind == "romance") addPartner(key, role)
+                if (l.kind == "family") addFamily(key, role)
+            }
+        }
+        val ties = if (hero == null) emptyList() else notes?.links.orEmpty().filter { hero in it.pair }.take(10).map { ReaderPrompts.link(it, cast) }
+        val around = AdultPrompts.viewpoint(cast, hero, partnerNames, familyNames, ties, notes?.overview.orEmpty()).text
+        return Place(around, hero, CastInfo(cast.names, emptyMap(), hero, familyPairs, partners), cast)
+    }
+
     private suspend fun read(
-        story: String, n: AdultNotes, cast: Cast, castList: String, lines: List<StoryReader.Line>, ranges: List<IntRange>, status: (String) -> Unit, lock: Mutex, save: suspend () -> Unit,
+        story: String, n: AdultNotes, cast: Cast, castList: String, lines: List<StoryReader.Line>, ranges: List<IntRange>, place: Place, status: (String) -> Unit, lock: Mutex, save: suspend () -> Unit,
     ) {
         n.parts.filter { it.status == "unread" }.forEach { it.status = "" }
         val todo = n.parts.filter { it.status != "read" }
@@ -64,7 +109,7 @@ class AdultReader(private val db: StoryDatabase, private val ir: IrStore, privat
             val before = StringBuilder()
             var i = r.first - 1
             while (i >= 0 && before.length < LEAD_IN) { before.insert(0, lines[i].text + "\n"); i-- }
-            val q = AdultPrompts.find(story, castList, before.toString(), r.joinToString("\n") { lines[it].text }, p.index, n.parts.size)
+            val q = AdultPrompts.find(story, castList, before.toString(), r.joinToString("\n") { lines[it].text }, p.index, n.parts.size, place.around)
             try {
                 val a = pool.ask(messages(q), StoryReader.ANSWER_TOKENS, {}, spill = true) { t -> ReaderPrompts.json(t)?.optJSONArray("scenes") != null }
                 lock.withLock { AdultPrompts.takeFound(n, p, ReaderPrompts.json(a.text)!!, cast, valid); p.status = "read"; p.model = a.model; p.error = ""; save() }
@@ -103,11 +148,14 @@ class AdultReader(private val db: StoryDatabase, private val ir: IrStore, privat
     }
 
     private suspend fun check(
-        gameId: Long, story: String, n: AdultNotes, cast: Cast, lines: List<StoryReader.Line>, status: (String) -> Unit, lock: Mutex, save: suspend () -> Unit,
+        gameId: Long, story: String, n: AdultNotes, cast: Cast, lines: List<StoryReader.Line>, place: Place, status: (String) -> Unit, lock: Mutex, save: suspend () -> Unit,
     ) {
         val at = reader.places(lines)
         val notes = StoryNotes.fromJson(ir.readStoryNotes(gameId))
-        val facts: (String) -> List<String> = { k -> listOfNotNull(notes?.who?.get(k)) + notes?.people?.get(k).orEmpty().take(6).map { it.text } }
+        val facts: (String) -> List<String> = { k ->
+            val ties = notes?.links.orEmpty().filter { k in it.pair }.take(4).map { ReaderPrompts.link(it, cast) }
+            listOfNotNull(notes?.who?.get(k)) + ties + notes?.people?.get(k).orEmpty().take(8).map { it.text }
+        }
         fun open() = n.found.filter { it.id !in n.settled }
         val total = n.found.size
         fun say() = status("Checking scenes · ${n.settled.size.coerceAtMost(total)} of $total")
@@ -123,13 +171,13 @@ class AdultReader(private val db: StoryDatabase, private val ir: IrStore, privat
             }
             say()
             reader.inParallel(batches) { batch ->
-                val q = AdultPrompts.check(story, batch, cast, facts)
+                val q = AdultPrompts.check(story, batch, cast, facts, place.around, place.hero)
                 val a = try {
                     pool.ask(messages(q), StoryReader.ANSWER_TOKENS, {}, prefer = round % pool.readers.size, spill = true) { t -> ReaderPrompts.json(t)?.optJSONArray("checks")?.let { it.length() > 0 } == true }
                 } catch (e: ModelPool.NoAnswer) { if (!e.refused) throw e else null }
                 lock.withLock {
                     val v = a?.let { AdultPrompts.takeChecks(ReaderPrompts.json(it.text)!!, cast) }.orEmpty()
-                    for (x in batch) settle(n, x.found, v[x.id] ?: continue, lines, at)
+                    for (x in batch) settle(n, x.found, v[x.id] ?: continue, lines, at, place)
                     save()
                 }
                 say()
@@ -143,15 +191,50 @@ class AdultReader(private val db: StoryDatabase, private val ir: IrStore, privat
         }
     }
 
-    private fun settle(n: AdultNotes, f: AdultNotes.Found, v: AdultPrompts.Verdict, lines: List<StoryReader.Line>, at: Map<Long, Int>) {
+    private fun settle(n: AdultNotes, f: AdultNotes.Found, v: AdultPrompts.Verdict, lines: List<StoryReader.Line>, at: Map<Long, Int>, place: Place) {
         if (!n.settled.add(f.id) || v.sexual == "no") return
-        val people = v.people.ifEmpty { f.people }
+        val hero = place.hero
+        var people = v.people.ifEmpty { f.people }
+        if (hero != null && speaks(lines, at, f, place.cast.name(hero)) && hero !in people) people = people + hero
+        if (hero != null && !speaks(lines, at, f, place.cast.name(hero)) && hero in people) {
+            val others = people.filter { it != hero }
+            val partnerIn = others.any { it in place.info.partners }
+            val outsider = others.any { it != hero && it !in place.info.partners }
+            if (partnerIn && outsider) people = others
+        }
+        val kinds = AdultClassifier.oneRelationship(v.kinds.ifEmpty { f.kinds }, window(lines, at, f), people, place.info)
+        if (hero != null && hero !in people && (AdultCategory.CHEATING.key in kinds || AdultCategory.SWINGING.key in kinds || AdultCategory.CUCKOLD.key in kinds)) people = people + hero
         val a = at[f.start] ?: return; val b = at[f.end] ?: return
         n.scenes.removeAll { it.start <= f.end && it.end >= f.start }
         n.scenes += AdultScene(
-            f.start, f.end, 0f, v.sexual == "yes", setOf("ai"), v.kinds.ifEmpty { f.kinds }, people, (a..b).count { !lines[it].scene && lines[it].text.first().isDigit() },
+            f.start, f.end, 0f, v.sexual == "yes", setOf("ai"), kinds, people, (a..b).count { !lines[it].scene && lines[it].text.first().isDigit() },
             v.title.ifEmpty { f.title }, v.what.ifEmpty { f.what },
         )
+    }
+
+    /** The protagonist has a line of their own inside the scene, not only in the lead-in. */
+    private fun speaks(lines: List<StoryReader.Line>, at: Map<Long, Int>, f: AdultNotes.Found, name: String): Boolean {
+        val a = at[f.start] ?: return false
+        val b = at[f.end] ?: return false
+        val re = Regex("(?m)^\\d+ ${Regex.escape(name)}:")
+        return (a..b).any { re.containsMatchIn(lines[it].text) }
+    }
+
+    /** Scene lines plus the lead-in, where an agreement or a secret is usually said. */
+    private fun window(lines: List<StoryReader.Line>, at: Map<Long, Int>, f: AdultNotes.Found): String {
+        val a = at[f.start] ?: return ""
+        val b = at[f.end] ?: return ""
+        val sb = StringBuilder()
+        var i = a - 1
+        var used = 0
+        val before = ArrayList<String>()
+        while (i >= 0 && before.size < 30 && used < 2_200) {
+            val t = lines[i].text.take(300)
+            before += t; used += t.length + 1; i--
+        }
+        before.asReversed().forEach { sb.append(it).append('\n') }
+        for (j in a..b) sb.append(lines[j].text.take(MAX_LINE)).append('\n')
+        return sb.toString()
     }
 
     /** The scene's lines with a few before and after; of a long one its beginning, middle and end. */
@@ -162,7 +245,14 @@ class AdultReader(private val db: StoryDatabase, private val ir: IrStore, privat
         val all = (a..b).map { lines[it].text.take(MAX_LINE) }
         val max = minOf(MAX_EXCERPT, reader.partChars / 2)
         val sb = StringBuilder()
-        for (i in maxOf(0, a - 6) until a) sb.append("(before) ").append(lines[i].text.take(300)).append('\n')
+        var i = a - 1
+        var used = 0
+        val before = ArrayList<String>()
+        while (i >= 0 && before.size < 30 && used < 2_200) {
+            val t = lines[i].text.take(300)
+            before += t; used += t.length + 1; i--
+        }
+        before.asReversed().forEach { sb.append("(before) ").append(it).append('\n') }
         if (pictures.isNotEmpty()) sb.append("[picture: ").append(pictures.joinToString(", ")).append("]\n")
         if (all.sumOf { it.length + 1 } <= max) all.forEach { sb.append(it).append('\n') }
         else {
@@ -178,7 +268,7 @@ class AdultReader(private val db: StoryDatabase, private val ir: IrStore, privat
     private fun messages(q: String) = listOf(ChatMessage("system", AdultPrompts.SYSTEM), ChatMessage("user", q))
 
     companion object {
-        private const val LEAD_IN = 3_000
+        private const val LEAD_IN = 6_000
         private const val BATCH = 4
         private const val MAX_EXCERPT = 9_000
         private const val MAX_LINE = 1_500

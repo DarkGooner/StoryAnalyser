@@ -93,8 +93,42 @@ class AdultScenesTest {
             SpanLine("lisa", "Tom, your cock is so much bigger than his."), SpanLine("tom", "Your pussy is so wet."),
             SpanLine("lisa", "Ahh! Fuck me harder!"), SpanLine("tom", "I'm going to cum inside you."),
         ), cast)
-        assertTrue(AdultCategory.CHEATING in ntr.categories)
+        assertTrue(AdultCategory.CUCKOLD in ntr.categories)
+        assertFalse(AdultCategory.CHEATING in ntr.categories)
         assertTrue(AdultCategory.CREAMPIE in ntr.categories)
+        assertFalse(AdultCategory.SWINGING in ntr.categories)
+        assertTrue("mc" in ntr.participants) // filed under the protagonist even though he is not in the room
+
+        val swing = AdultClassifier.classify(listOf(
+            SpanLine("mc", "I want to watch. You have my blessing."),
+            SpanLine("lisa", "Tom, come here."),
+            SpanLine("tom", "Your wife is incredible."),
+            SpanLine("lisa", "Ahh~ don't stop!"),
+        ), cast)
+        assertTrue(AdultCategory.SWINGING in swing.categories)
+        assertFalse(AdultCategory.CHEATING in swing.categories)
+
+        val hidden = AdultClassifier.classify(listOf(
+            SpanLine("mc", "Your husband can't know about this."),
+            SpanLine("anna", "Then we have to hurry."),
+            SpanLine("mc", "Ahh~ harder!"),
+        ), cast)
+        assertTrue(AdultCategory.CHEATING in hidden.categories)
+        assertFalse(AdultCategory.SWINGING in hidden.categories)
+
+        assertEquals("cuckold", AdultCategory.fromModel("NTR")?.key)
+        assertEquals("swinging", AdultCategory.fromModel("hotwife")?.key)
+        assertEquals("oral", AdultCategory.fromModel("blowjob")?.key)
+        assertEquals("ahegao", AdultCategory.fromModel("ahegao")?.key)
+        assertEquals("deepthroat", AdultCategory.fromModel("deep throat")?.key)
+        assertEquals("bondage", AdultCategory.fromModel("shibari")?.key)
+        assertEquals("pegging", AdultCategory.fromModel("strap-on")?.key)
+        assertEquals("breeding", AdultCategory.fromModel("breeding")?.key)
+        assertEquals("pregnancy", AdultCategory.fromModel("pregnant")?.key)
+        assertEquals("gangbang", AdultCategory.fromModel("gang bang")?.key)
+        assertEquals("cuckquean", AdultCategory.fromModel("cuckquean")?.key)
+        assertEquals("facesit", AdultCategory.fromModel("facesitting")?.key)
+        assertEquals("choking", AdultCategory.fromModel("breath play")?.key)
 
         val fam = AdultClassifier.classify(listOf(
             SpanLine("sis", "Your cock is inside me..."), SpanLine("mc", "Your pussy is so tight, Emma."), SpanLine("sis", "Ahh~"),
@@ -118,6 +152,7 @@ class AdultScenesTest {
             SpanLine("lisa", "I'm pegging you with the strap-on."), SpanLine("mc", "Ahh, harder!"), SpanLine("lisa", "Sit still."),
         ), cast)
         assertTrue(AdultCategory.FEMDOM in dom.categories)
+        assertTrue(AdultCategory.PEGGING in dom.categories)
 
         val milk = AdultClassifier.classify(listOf(
             SpanLine("lisa", "Milk my tits while you fuck me."), SpanLine("mc", "You're lactating all over me."), SpanLine("lisa", "Ahh~ don't stop!"),
@@ -135,5 +170,17 @@ class AdultScenesTest {
         ), gayCast)
         assertTrue(AdultCategory.GAY in gay.categories)
         assertTrue(AdultCategory.ANAL in gay.categories)
+
+        val bred = AdultClassifier.classify(listOf(
+            SpanLine("lisa", "Breed me. Knock me up."), SpanLine("mc", "Your pussy feels so good."), SpanLine("lisa", "Ahh~"),
+        ), cast)
+        assertTrue(AdultCategory.BREEDING in bred.categories)
+        assertFalse(AdultCategory.PREGNANCY in bred.categories)
+
+        val gang = AdultClassifier.classify(listOf(
+            SpanLine("lisa", "Don't stop, this gangbang is what I wanted."), SpanLine("mc", "Your pussy is so wet."), SpanLine("tom", "Take turns."),
+        ), cast)
+        assertTrue(AdultCategory.GANGBANG in gang.categories)
+        assertTrue(AdultCategory.GROUP in gang.categories)
     }
 }

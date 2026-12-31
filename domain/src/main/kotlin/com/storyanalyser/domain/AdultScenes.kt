@@ -18,7 +18,7 @@ object Lewd {
     /** Word patterns and their weight; a line's weight is their sum, capped. */
     private val terms: List<Pair<Regex, Float>> = listOf(
         rx("""\b(blow ?jobs?|hand ?jobs?|tit ?(jobs?|fuck\w*)|boob ?jobs?|foot ?jobs?|paizuri|deep ?throat\w*|cream ?pie\w*|cowgirl|doggy ?style|missionary position|cunnilingus|fellatio|gang ?bang\w*|threesome|foursome|orgy|orgies)\b""") to 2.2f,
-        rx("""\b(ahegao|nakadashi|oppai|manko|chinpo|chikubi|futanari|futa|tentacles?|bareback|impregnat\w*|breed\w*|precum|pre-cum|creampied|cervix|ovipositor|mind ?breaks?|free ?use|glory ?holes?|pegg(ing|ed)|strap-?ons?|lactat\w*|breast ?milk|face ?fuck\w*|throat ?fuck\w*)\b""") to 1.6f,
+        rx("""\b(ahegao|nakadashi|oppai|manko|chinpo|chikubi|futanari|futa|tentacles?|bareback|impregnat\w*|breed\w*|precum|pre-cum|creampied|cervix|ovipositor|mind ?breaks?|free ?use|glory ?holes?|pegg(ing|ed)|strap-?ons?|lactat\w*|breast ?milk|face ?fuck\w*|throat ?fuck\w*|bukkake|milfs?|harem|cuckold\w*|cuckqueans?|netorare|netori|blackmail\w*|double penetration|spitroast\w*|rim ?jobs?|rimming|fisting|gokkun|oviposit\w*|inflation|edging|orgasm denial|crossdress\w*|sissy|maledom|bondage|spank(?:ing|ed)|facesit\w*|chastity|aphrodisiacs?|knotting|knotted|mating press|throat ?pies?|snowballing|scissoring|nuru|mpreg|bimbofication|blindfold\w*)\b""") to 1.6f,
         rx("""\b(cocks?|penis(es)?|pussy|pussies|cunts?|clit(oris)?|vagina[ls]?|labia|dildos?|vibrators?|butt ?plugs?)\b""") to 1.6f,
         Regex("""\bdicks?\b""") to 1.2f, // lower case only: "Dick" is a common name
         rx("""\b(cum|cums|cumming|cummed|cumshots?|orgasm\w*|climax(es|ed|ing)?|ejaculat\w*|semen|sperm|squirt\w*|masturbat\w*|jerk(ing|ed)? (me |him |myself |yourself )?off|finger(ing|ed)? (myself|yourself|herself|her|me|you))\b""") to 1.6f,
@@ -52,6 +52,10 @@ object Lewd {
         "ahegao", "nakadashi", "oppai", "manko", "chinpo", "chikubi", "futa", "tentacl", "bareback", "impregnat", "breed",
         "precum", "pre-cum", "cervix", "ovipos", "mind break", "mindbreak", "free use", "freeuse", "glory", "pegging", "pegged",
         "strap-on", "strapon", "lactat", "breast milk", "facefuck", "face fuck", "throatfuck", "throat fuck", "netorare", "hotwife",
+        "bukkake", "milf", "harem", "cuckold", "blackmail", "netori", "spitroast", "rimming", "rimjob", "fisting", "gokkun",
+        "oviposit", "inflation", "edging", "denial", "crossdress", "sissy", "maledom", "bondage", "spank", "double penetration", "dp",
+        "facesit", "chastity", "cuckquean", "aphrodis", "knotting", "knotted", "mating press", "throatpie", "snowball",
+        "scissor", "nuru", "mpreg", "bimbo", "blindfold", "gape", "cosplay",
     )
 
     private fun mayMatter(lower: String): Boolean {
@@ -99,8 +103,13 @@ object Lewd {
         "pussy" to 1.0f, "dick" to 0.6f, "cock" to 1.0f, "boobs" to 0.6f, "tits" to 0.7f, "topless" to 0.7f, "lick" to 0.6f,
         "suck" to 0.6f, "69" to 0.4f, "gal" to 0.4f, "gallery" to 0.4f, "replay" to 0.4f, "recollection" to 0.4f, "breed" to 0.8f, "grope" to 0.6f, "kiss" to 0.3f, "makeout" to 0.4f,
         "tentacle" to 1.0f, "tentacles" to 1.0f, "futa" to 1.0f, "futanari" to 1.0f, "ahegao" to 1.0f, "nakadashi" to 1.0f,
-        "ntr" to 0.8f, "netorare" to 1.0f, "mindbreak" to 1.0f, "freeuse" to 1.0f, "gloryhole" to 1.0f, "pegging" to 1.0f,
+        "ntr" to 0.8f, "netorare" to 1.0f, "netori" to 1.0f, "mindbreak" to 1.0f, "freeuse" to 1.0f, "gloryhole" to 1.0f, "pegging" to 1.0f,
         "lactation" to 0.9f, "breeding" to 0.8f, "bondage" to 0.8f, "bdsm" to 0.8f,
+        "bukkake" to 1.0f, "harem" to 0.7f, "ahegao" to 1.0f, "spitroast" to 1.0f, "rimming" to 1.0f, "rimjob" to 1.0f,
+        "dp" to 0.8f, "fisting" to 1.0f, "squirt" to 0.8f, "oviposition" to 1.0f, "inflation" to 0.7f, "scat" to 1.0f,
+        "deepthroat" to 1.0f, "footjob" to 1.0f, "gokkun" to 1.0f, "bareback" to 0.7f, "spanking" to 0.7f, "sissy" to 0.8f,
+        "facesitting" to 1.0f, "chastity" to 0.8f, "cuckquean" to 1.0f, "knotting" to 1.0f, "mpreg" to 1.0f,
+        "nuru" to 0.8f, "scissoring" to 1.0f, "bimbo" to 0.7f,
     )
     private val tokenSplit = Regex("""[^a-z0-9]+""")
 
@@ -117,6 +126,9 @@ object Lewd {
         if (w == 0f) for ((k, v) in mediaTokens) if (k.length >= 5 && k in name) w = maxOf(w, v * 0.8f)
         return w
     }
+
+    /** A line that gives someone's age as under 18. "21 years old" does not match. */
+    val minorCue = rx("""\b(?:only\s+)?(?:1[0-7]|[1-9])\s*(?:years?\s*old|yo)\b|\bunder\s*-?\s*18\b|\b(?:high|middle)\s+school\b|\b(?:ninth|tenth|eleventh)\s+grade\b|\bunderage\b""")
 
     /** A condition that switches adult content on: `persistent.nsfw`, `lewd_mode`, `adult_patch`... */
     val gate = rx("""\b\w*(nsfw|lewd|adult|uncensor\w*|xxx|porn|explicit|hscene|h_scene|sex_?scenes?|ero_?mode)\w*\b""")
@@ -459,19 +471,28 @@ enum class AdultCategory(val label: String, val group: String) {
     GROUP("Group / gangbang", "Who"),
     LESBIAN("Lesbian", "Who"),
     GAY("Gay", "Who"),
+    MMF("MMF", "Who"),
+    FFM("FFM", "Who"),
     ORAL("Oral", "Acts"),
     VAGINAL("Vaginal", "Acts"),
     ANAL("Anal", "Acts"),
     HANDS_BREASTS_FEET("Hand, breast & foot", "Acts"),
     CREAMPIE("Creampie", "Acts"),
     FACIAL("Facial / cumshot", "Acts"),
+    DP("Double penetration", "Acts"),
+    BUKKAKE("Bukkake", "Acts"),
+    TOYS("Toys", "Acts"),
+    RIMMING("Rimming", "Acts"),
+    ROUGH("Rough", "Acts"),
+    FEET("Feet", "Acts"),
     FOREPLAY("Kissing & foreplay", "Acts"),
     VOYEUR("Voyeurism", "Themes"),
     PUBLIC("Exhibitionism / public", "Themes"),
     BDSM("BDSM / domination", "Themes"),
     PREGNANCY("Pregnancy / breeding", "Themes"),
     INCEST("Family", "Themes"),
-    CHEATING("Cheating / NTR", "Themes"),
+    CHEATING("Cheating", "Themes"),
+    CUCKOLD("Cuckold / NTR", "Themes"),
     NONCON("Non-consent / dubious", "Themes"),
     TENTACLE("Tentacles", "Themes"),
     MONSTER("Monster / non-human", "Themes"),
@@ -483,12 +504,149 @@ enum class AdultCategory(val label: String, val group: String) {
     SWINGING("Swinging / hotwife", "Themes"),
     GLORYHOLE("Glory hole", "Themes"),
     PETPLAY("Pet play", "Themes"),
-    WATERSPORTS("Watersports", "Themes");
+    WATERSPORTS("Watersports", "Themes"),
+    MILF("MILF", "Themes"),
+    HAREM("Harem", "Themes"),
+    BLACKMAIL("Blackmail", "Themes"),
+    HUMILIATION("Humiliation", "Themes"),
+    CAUGHT("Caught / walked in on", "Themes"),
+    MALEDOM("Maledom", "Themes"),
+    CNC("Consensual non-consent", "Themes"),
+    INTOX("Intoxication", "Themes"),
+    SQUIRT("Squirting", "Acts"),
+    SIXTYNINE("69", "Acts"),
+    SPITROAST("Spitroast", "Acts"),
+    BAREBACK("Bareback", "Acts"),
+    RECORDED("Filmed / photographed", "Themes"),
+    HYPNOSIS("Hypnosis / mind control", "Themes"),
+    BATH("Shower / bath", "Themes"),
+    VIRGIN("Virgin / first time", "Themes"),
+    NETORI("Netori", "Themes"),
+    AHEGAO("Ahegao", "Themes"),
+    DEEPTHROAT("Deepthroat", "Acts"),
+    GOKKUN("Swallowing", "Acts"),
+    FISTING("Fisting", "Acts"),
+    OVIPOSITION("Oviposition", "Themes"),
+    INFLATION("Inflation", "Themes"),
+    SPANKING("Spanking", "Themes"),
+    CROSSDRESS("Crossdressing", "Themes"),
+    DENIAL("Orgasm denial", "Themes"),
+    SLEEP("Sleep", "Themes"),
+    PHONE("Phone / cam", "Themes"),
+    SCAT("Scat", "Themes"),
+    SEXWORK("Sex work", "Themes"),
+    BONDAGE("Bondage", "Themes"),
+    TEACHER("Teacher", "Themes"),
+    BOSS("Boss / workplace", "Themes"),
+    TRANSFORM("Transformation", "Themes"),
+    SIZE("Size difference", "Themes"),
+    PEGGING("Pegging", "Acts"),
+    FACESIT("Facesitting", "Acts"),
+    FINGERING("Fingering", "Acts"),
+    SCISSORING("Scissoring", "Acts"),
+    THROATPIE("Throatpie", "Acts"),
+    CUMSWAP("Cumswap", "Acts"),
+    GAPING("Gaping", "Acts"),
+    MATINGPRESS("Mating press", "Acts"),
+    MACHINE("Sex machine", "Acts"),
+    BREEDING("Breeding", "Themes"),
+    CHOKING("Choking", "Themes"),
+    CHASTITY("Chastity", "Themes"),
+    APHRODISIAC("Aphrodisiac", "Themes"),
+    CUCKQUEAN("Cuckquean", "Themes"),
+    GANGBANG("Gangbang", "Themes"),
+    BIMBO("Bimbo", "Themes"),
+    KNOT("Knotting", "Themes"),
+    HEAT("In heat", "Themes"),
+    MPREG("Mpreg", "Themes"),
+    SLAVE("Sex slave", "Themes"),
+    OVERSTIM("Overstimulation", "Themes"),
+    MASSAGE("Erotic massage", "Themes"),
+    STOCKINGS("Stockings", "Themes"),
+    LATEX("Latex / leather", "Themes"),
+    MARKING("Marking", "Themes"),
+    HAIRPULL("Hair pulling", "Themes"),
+    BLINDFOLD("Blindfold", "Themes"),
+    REMOTE("Remote toy", "Themes"),
+    SPIT("Spit", "Themes"),
+    WAX("Wax play", "Themes"),
+    COSPLAY("Cosplay", "Themes"),
+    BODYWRITING("Body writing", "Themes");
 
     val key: String get() = name.lowercase()
 
     companion object {
         fun of(key: String) = entries.firstOrNull { it.key == key }
+
+        /** Names models invent instead of [key]. DeepSeek Flash does this a lot ("ntr", "hotwife"). */
+        private val alias = mapOf(
+            "ntr" to "cuckold", "netorare" to "cuckold", "cuckolding" to "cuckold", "cuck" to "cuckold", "cheating_ntr" to "cuckold",
+            "netori" to "netori", "affair" to "cheating", "infidelity" to "cheating",
+            "hotwife" to "swinging", "hot_wife" to "swinging", "netorase" to "swinging", "wife_sharing" to "swinging", "wifesharing" to "swinging",
+            "wife_swap" to "swinging", "swing" to "swinging", "swingers" to "swinging", "swap" to "swinging", "swapping" to "swinging",
+            "threesomes" to "threesome", "orgy" to "group", "mfm" to "mmf", "fmf" to "ffm",
+            "bj" to "oral", "blowjob" to "oral", "handjob" to "hands_breasts_feet", "titjob" to "hands_breasts_feet", "paizuri" to "hands_breasts_feet",
+            "footjob" to "feet", "foot_job" to "feet",
+            "masturbation" to "solo", "family" to "incest", "incestuous" to "incest", "voyeurism" to "voyeur", "exhibitionism" to "public",
+            "bondage" to "bondage", "shibari" to "bondage", "tied_up" to "bondage",
+            "pregnant" to "pregnancy", "tentacles" to "tentacle", "futanari" to "futa",
+            "mind_break" to "corruption", "mindbreak" to "corruption", "free_use" to "freeuse", "glory_hole" to "gloryhole", "pet_play" to "petplay",
+            "watersport" to "watersports", "golden_shower" to "watersports",
+            "double_penetration" to "dp", "sex_toy" to "toys", "sex_toys" to "toys", "dildo" to "toys",
+            "drunk" to "intox", "drugged" to "intox", "blackmailed" to "blackmail",
+            "squirting" to "squirt", "sixty_nine" to "sixtynine", "69" to "sixtynine",
+            "bare_back" to "bareback", "no_condom" to "bareback",
+            "filmed" to "recorded", "camera" to "recorded",
+            "mind_control" to "hypnosis", "hypnotism" to "hypnosis",
+            "shower" to "bath", "onsen" to "bath",
+            "first_time" to "virgin", "defloration" to "virgin",
+            "rough_sex" to "rough", "rimming" to "rimming", "anilingus" to "rimming",
+            "spit_roast" to "spitroast", "spitroast" to "spitroast",
+            "milf" to "milf", "harem" to "harem", "humiliation" to "humiliation", "degradation" to "humiliation",
+            "cnc" to "cnc", "consensual_non_consent" to "cnc", "maledom" to "maledom", "caught" to "caught",
+            "ahegao" to "ahegao", "deepthroat" to "deepthroat", "deep_throat" to "deepthroat", "gokkun" to "gokkun",
+            "fisting" to "fisting", "fisted" to "fisting", "oviposition" to "oviposition", "ovipositor" to "oviposition", "egg_laying" to "oviposition",
+            "inflation" to "inflation", "stomach_bulge" to "inflation", "spanking" to "spanking", "spank" to "spanking",
+            "crossdressing" to "crossdress", "crossdress" to "crossdress", "sissy" to "crossdress", "feminization" to "crossdress",
+            "edging" to "denial", "orgasm_denial" to "denial", "somnophilia" to "sleep", "sleeping_sex" to "sleep",
+            "sexting" to "phone", "camgirl" to "phone", "video_call" to "phone", "scat" to "scat",
+            "prostitution" to "sexwork", "escort" to "sexwork", "sex_work" to "sexwork",
+            "teacher" to "teacher", "professor" to "teacher", "boss" to "boss", "workplace" to "boss",
+            "transformation" to "transform", "gender_bend" to "transform", "genderbend" to "transform",
+            "size_difference" to "size", "hyper" to "size", "macro" to "size",
+            "pegging" to "pegging", "strapon" to "pegging", "strap_on" to "pegging",
+            "facesitting" to "facesit", "face_sitting" to "facesit", "facesit" to "facesit",
+            "fingering" to "fingering", "fingered" to "fingering", "scissoring" to "scissoring", "tribadism" to "scissoring",
+            "throatpie" to "throatpie", "throat_pie" to "throatpie",
+            "cumswap" to "cumswap", "cum_swap" to "cumswap", "snowballing" to "cumswap", "snowball" to "cumswap",
+            "gaping" to "gaping", "gape" to "gaping",
+            "mating_press" to "matingpress", "breeding_press" to "matingpress",
+            "fuck_machine" to "machine", "sex_machine" to "machine",
+            "breeding" to "breeding", "impregnation" to "breeding", "knocked_up" to "breeding",
+            "choking" to "choking", "breathplay" to "choking", "breath_play" to "choking",
+            "chastity" to "chastity", "cock_cage" to "chastity",
+            "aphrodisiac" to "aphrodisiac", "love_potion" to "aphrodisiac",
+            "cuckquean" to "cuckquean", "gang_bang" to "gangbang",
+            "bimbo" to "bimbo", "bimbofication" to "bimbo",
+            "knotting" to "knot", "knotted" to "knot", "in_heat" to "heat", "heat_cycle" to "heat",
+            "mpreg" to "mpreg", "male_pregnancy" to "mpreg",
+            "sex_slave" to "slave", "slave_training" to "slave",
+            "overstimulation" to "overstim", "forced_orgasm" to "overstim", "ruined_orgasm" to "overstim",
+            "nuru" to "massage", "erotic_massage" to "massage",
+            "pantyhose" to "stockings", "thighhighs" to "stockings", "thigh_highs" to "stockings",
+            "latex" to "latex", "catsuit" to "latex",
+            "mating_mark" to "marking", "hair_pulling" to "hairpull", "hairpulling" to "hairpull",
+            "blindfold" to "blindfold", "remote_vibrator" to "remote", "public_vibrator" to "remote",
+            "spit_play" to "spit", "wax_play" to "wax", "cosplay" to "cosplay",
+            "body_writing" to "bodywriting", "bodywriting" to "bodywriting",
+        )
+
+        /** A kind key from a model, including the names above. */
+        fun fromModel(raw: String): AdultCategory? {
+            val k = raw.lowercase().trim().replace(Regex("[\\s-]+"), "_").trim('_')
+            if (k.isEmpty()) return null
+            return of(k) ?: alias[k]?.let { of(it) }
+        }
     }
 }
 
@@ -510,7 +668,7 @@ data class CastInfo(
     internal val nameIndex: AdultClassifier.GenderVotes? by lazy { AdultClassifier.GenderVotes(names.filterValues { it.substringBefore(' ').lowercase() !in AdultClassifier.COMMON_WORDS }) }
 }
 
-data class SceneClass(val categories: Set<AdultCategory>, val participants: List<String>)
+data class SceneClass(val categories: Set<AdultCategory>, val participants: List<String>, val hasMinorCue: Boolean = false)
 
 object AdultClassifier {
     private fun rx(s: String) = Regex(s, RegexOption.IGNORE_CASE)
@@ -524,7 +682,7 @@ object AdultClassifier {
         AdultCategory.VOYEUR to rx("""\b(peek(ing|ed)?|spy(ing)?|watch(ing|ed)? (them|her|him|us|you)|hidden camera|through the (window|door|keyhole|crack|gap)|caught (them|her|him)|voyeur\w*)\b"""),
         AdultCategory.PUBLIC to rx("""\b(in public|public|someone (might|could|will) (see|hear|catch|walk in)|people (might|could|will) see|outside|on the beach|in the park|in the (car|bathroom|toilet|office|classroom|alley|fitting room|changing room)|exhibition\w*|be caught)\b"""),
         AdultCategory.BDSM to rx("""\b(tie[sd]? (me|you|her|him) up|tied up|bound|bondage|handcuff\w*|blindfold\w*|whip\w*|spank\w*|collar|leash|gag(ged)?|slave|dominat\w*|submissive|choke\w*|punish\w*|obedient|flogg\w*|chastity|ball ?gag)\b"""),
-        AdultCategory.PREGNANCY to rx("""\b(pregnan\w*|breed\w*|knock(ed)? (me|her|you) up|impregnat\w*|my womb|your baby|a baby|bred me|fill(ed|ing)? my womb)\b"""),
+        AdultCategory.PREGNANCY to rx("""\b(pregnan\w*|my womb|your baby|a baby|fill(ed|ing)? my womb)\b"""),
         AdultCategory.NONCON to rx("""\b(rap(e|ed|ing|ist)|against (her|my|your) will|drugg?ed|asleep|sleeping|unconscious|passed out|hypnoti[sz]\w*|mind control\w*|blackmail\w*|no,? (please|stop|don'?t)|stop it!|let (me|her) go|forc(e|ed|ing) (her|me|you|himself))\b"""),
         AdultCategory.SOLO to rx("""\b(masturbat\w*|touch(ing|ed)? (myself|herself|yourself|himself)|finger(ing|ed)? (myself|herself|yourself)|play(ing)? with (myself|herself|yourself)|jerk(ing|ed)? (myself|off)|vibrator|dildo)\b"""),
         AdultCategory.TENTACLE to rx("""\b(tentacles?)\b"""),
@@ -534,16 +692,149 @@ object AdultClassifier {
         AdultCategory.CORRUPTION to rx("""\b(mind ?breaks?|mindbreak\w*|brainwash\w*|broken mind)\b"""),
         AdultCategory.LACTATION to rx("""\b(lactat\w*|breast ?milk|milk(ing|ed)? (her|my|your) (tits|breasts|nipples|chest))\b"""),
         AdultCategory.FREEUSE to rx("""\b(free ?use|freeuse|use (me|her|you) whenever|public use)\b"""),
-        AdultCategory.SWINGING to rx("""\b(swingers?|hotwif\w*|wife[- ]swaps?|netorase|shar(e|ing) (his|her|my|your) (wife|girlfriend|husband|partner))\b"""),
+        AdultCategory.SWINGING to rx("""\b(swingers?|hot[\s-]?wif\w*|wife[- ]swaps?|netorase|shar(?:e|ing) (?:his|her|my|your|our) (?:wife|girlfriend|husband|boyfriend|partner))\b"""),
         AdultCategory.GLORYHOLE to rx("""\b(glory ?holes?)\b"""),
         AdultCategory.PETPLAY to rx("""\b(pet ?play|puppy ?play|kitten ?play|petplay|human pet)\b"""),
         AdultCategory.WATERSPORTS to rx("""\b(golden showers?|watersports?|piss(ing|ed)? (on|in|inside) (you|me|her|him|my|your))\b"""),
+        AdultCategory.DP to rx("""\b(double penetration|double ?penetrat\w*|both (?:holes|cocks)|two (?:cocks|dicks) at once|dp)\b"""),
+        AdultCategory.BUKKAKE to rx("""\b(bukkake)\b"""),
+        AdultCategory.TOYS to rx("""\b(dildos?|vibrators?|butt ?plugs?|sex toys?|sybian|magic wand)\b"""),
+        AdultCategory.RIMMING to rx("""\b(rim ?jobs?|rimming|anilingus)\b"""),
+        AdultCategory.ROUGH to rx("""\b(rough sex|hate ?fuck\w*|pound(?:ing|ed)? (?:me|her|you) (?:hard|into)|fuck(?:ing)? (?:me|her|you) rough)\b"""),
+        AdultCategory.FEET to rx("""\b(foot ?jobs?|footjob|suck(?:ing|ed)? (?:my|your|her|his) (?:toes|feet)|between (?:my|her|your) feet)\b"""),
+        AdultCategory.CUCKOLD to rx("""\b(cuckold\w*|\bcuck\b|\bntr\b|netorare)\b"""),
+        AdultCategory.MILF to rx("""\b(milfs?)\b"""),
+        AdultCategory.HAREM to rx("""\b(harems?)\b"""),
+        AdultCategory.BLACKMAIL to rx("""\b(blackmail\w*)\b"""),
+        AdultCategory.HUMILIATION to rx("""\b(humiliat\w*|degrad(?:e|ed|ing|ation))\b"""),
+        AdultCategory.CAUGHT to rx("""\b(walk(?:ed|s)? in on|caught (?:us|them|me|her|him)|got caught)\b"""),
+        AdultCategory.MALEDOM to rx("""\b(maledom|male domination)\b"""),
+        AdultCategory.CNC to rx("""\b(consensual non[- ]consent|\bcnc\b|rape ?play)\b"""),
+        AdultCategory.INTOX to rx("""\b(drunk|wasted|intoxicated|spiked (?:her|his|my) drink|drugg?ed)\b"""),
+        AdultCategory.SQUIRT to rx("""\b(squirt(?:s|ed|ing)?)\b"""),
+        AdultCategory.SIXTYNINE to rx("""\b(69|sixty[- ]nine)\b"""),
+        AdultCategory.SPITROAST to rx("""\b(spit-?roast\w*)\b"""),
+        AdultCategory.BAREBACK to rx("""\b(bareback|no condom|without a condom)\b"""),
+        AdultCategory.RECORDED to rx("""\b(film(?:ing|ed) (?:us|her|me|you|them)|record(?:ing|ed) (?:us|her|me|you|them)|on camera|hidden camera)\b"""),
+        AdultCategory.HYPNOSIS to rx("""\b(hypnoti[sz]\w*|mind control\w*)\b"""),
+        AdultCategory.BATH to rx("""\b(in the (?:shower|bath|bathtub|onsen|hot spring)|shower sex)\b"""),
+        AdultCategory.VIRGIN to rx("""\b(virgins?|virginity|first time|pop(?:ped|ping)? (?:my|her|your) cherry)\b"""),
+        AdultCategory.NETORI to rx("""\b(netori)\b"""),
+        AdultCategory.AHEGAO to rx("""\b(ahegao)\b"""),
+        AdultCategory.DEEPTHROAT to rx("""\b(deep-?throats?|deepthroating|throat ?fuck\w*)\b"""),
+        AdultCategory.GOKKUN to rx("""\b(gokkun|swallow(?:s|ed|ing)? (?:it|your|his|the) cum)\b"""),
+        AdultCategory.FISTING to rx("""\b(fisting|fisted)\b"""),
+        AdultCategory.OVIPOSITION to rx("""\b(oviposit\w*|egg laying|lay(?:ing|s)? eggs inside)\b"""),
+        AdultCategory.INFLATION to rx("""\b(inflation|stomach bulge)\b"""),
+        AdultCategory.SPANKING to rx("""\b(spank(?:s|ed|ing)?)\b"""),
+        AdultCategory.CROSSDRESS to rx("""\b(cross-?dress\w*|sissy|feminiz\w*)\b"""),
+        AdultCategory.DENIAL to rx("""\b(edging|orgasm denial|not allowed to cum|don't cum yet)\b"""),
+        AdultCategory.SLEEP to rx("""\b(while (?:she|he|they|i) (?:sleeps|slept|is asleep)|asleep|somnophilia|passed out)\b"""),
+        AdultCategory.PHONE to rx("""\b(sext(?:ing|ed)|video call|phone sex|on cam)\b"""),
+        AdultCategory.SCAT to rx("""\b(scat|coprophilia)\b"""),
+        AdultCategory.SEXWORK to rx("""\b(prostitut\w*|escort|paying (?:her|him|me) for sex|client for the night)\b"""),
+        AdultCategory.BONDAGE to rx("""\b(bondage|shibari|tied up|handcuffs?)\b"""),
+        AdultCategory.TEACHER to rx("""\b((?:my|her|his|the) (?:teacher|professor))\b"""),
+        AdultCategory.BOSS to rx("""\b((?:my|her|his) boss)\b"""),
+        AdultCategory.TRANSFORM to rx("""\b(transform(?:s|ed|ation)|gender-?bend\w*|turned into a (?:woman|man|girl|boy))\b"""),
+        AdultCategory.SIZE to rx("""\b(size difference|hyper (?:cock|dick|breasts)|giant(?:ess)?|too big to fit)\b"""),
+        AdultCategory.PEGGING to rx("""\b(pegg(?:ing|ed)|strap-?ons?)\b"""),
+        AdultCategory.FACESIT to rx("""\b(face-?sitt\w*|sat on (?:his|my|your|her) face|sit(?:ting|s)? on (?:his|my|your|her) face)\b"""),
+        AdultCategory.FINGERING to rx("""\b(finger(?:ed|ing) (?:her|me|you|my|your|herself|myself|himself)|fingering)\b"""),
+        AdultCategory.SCISSORING to rx("""\b(scissoring|tribadism|tribbing)\b"""),
+        AdultCategory.THROATPIE to rx("""\b(throat ?pies?)\b"""),
+        AdultCategory.CUMSWAP to rx("""\b(cum-?swap(?:ping|ped)?|snowballing)\b"""),
+        AdultCategory.GAPING to rx("""\b(gaping (?:hole|ass|pussy|asshole)|gaped (?:open|her|me|you)|ass gape)\b"""),
+        AdultCategory.MATINGPRESS to rx("""\b(mating press|breeding press)\b"""),
+        AdultCategory.MACHINE to rx("""\b(fuck(?:ing)? machines?|sex machines?)\b"""),
+        AdultCategory.BREEDING to rx("""\b(breeding|breed(?:s|ed)? (?:me|her|you|him)|impregnat\w*|knock(?:ed|ing)? (?:me|her|you|him) up)\b"""),
+        AdultCategory.CHOKING to rx("""\b(chok(?:e|es|ed|ing) (?:me|her|you|him)|breath ?play|hand(?:s)? (?:around|on) (?:my|her|your|his) (?:throat|neck))\b"""),
+        AdultCategory.CHASTITY to rx("""\b(chastity|cock cage)\b"""),
+        AdultCategory.APHRODISIAC to rx("""\b(aphrodisiacs?|love potions?)\b"""),
+        AdultCategory.CUCKQUEAN to rx("""\b(cuckqueans?)\b"""),
+        AdultCategory.GANGBANG to rx("""\b(gang ?bangs?)\b"""),
+        AdultCategory.BIMBO to rx("""\b(bimbofication|bimboification|bimbos?)\b"""),
+        AdultCategory.KNOT to rx("""\b(knotting|knotted (?:her|me|you|him|inside)|his knot|the knot (?:swelled|swollen|locked|caught))\b"""),
+        AdultCategory.HEAT to rx("""\b(in heat|heat cycle|mating season)\b"""),
+        AdultCategory.MPREG to rx("""\b(mpreg|male pregnan\w*|pregnant (?:man|husband|boyfriend|male))\b"""),
+        AdultCategory.SLAVE to rx("""\b(sex slaves?|kept as (?:a |his |her )?slave|slave training)\b"""),
+        AdultCategory.OVERSTIM to rx("""\b(overstimulat\w*|forced orgasms?|ruined orgasms?)\b"""),
+        AdultCategory.MASSAGE to rx("""\b(nuru|erotic massage)\b"""),
+        AdultCategory.STOCKINGS to rx("""\b(stockings|pantyhose|thigh-?highs|garter belt)\b"""),
+        AdultCategory.LATEX to rx("""\b(latex|catsuit|leather (?:corset|lingerie|outfit|harness))\b"""),
+        AdultCategory.MARKING to rx("""\b(mating mark|claim(?:ed|ing) (?:me|her|you|him) as|left (?:a|his|her) mark)\b"""),
+        AdultCategory.HAIRPULL to rx("""\b(pull(?:ed|ing|s)? (?:on )?(?:my|her|your|his) hair|hair-?pulling)\b"""),
+        AdultCategory.BLINDFOLD to rx("""\b(blindfold(?:ed|s|ing)?)\b"""),
+        AdultCategory.REMOTE to rx("""\b(remote[- ]controlled (?:vibrator|toy|plug|egg)|public vibrator)\b"""),
+        AdultCategory.SPIT to rx("""\b(spit(?:s|ting)? (?:in|into|on) (?:my|her|your|his) (?:mouth|face|tits|chest))\b"""),
+        AdultCategory.WAX to rx("""\b(wax play|dripp(?:ed|ing) (?:hot )?wax|candle wax on)\b"""),
+        AdultCategory.COSPLAY to rx("""\b(cosplay(?:ing|er|ers)?)\b"""),
+        AdultCategory.BODYWRITING to rx("""\b(body writing|wrote on (?:my|her|your) (?:skin|stomach|chest|tits|ass|thigh))\b"""),
     )
     private val groupWords = rx("""\b(gang ?bang\w*|orgy|orgies|foursome|take turns|taking turns|all of (you|them|us)|everyone at once|one after another|group sex)\b""")
     private val threeWords = rx("""\b(threesome|three of us|both of you|you two|you both|share (him|her|you|his cock|me))\b""")
     private val familyWords = rx("""\b((step-?)?(mom|mommy|mother|dad|daddy|father|sis|sister|bro|brother|son|daughter|aunt|auntie|uncle|cousin|niece|nephew)|mama|papa|onee-san|onii-san|onee-chan|onii-chan|oneesan|oniisan|oneechan|oniichan)\b""")
-    private val cheatWords = rx("""\b(cheat(ing|ed)?|behind (his|her|my|your) back|(my|your|her) (husband|boyfriend|fiancee?)( won'?t| doesn'?t| will never)|cuckold\w*|cuck|ntr|netorare|netori|hotwife|affair)\b""")
+    /** Betrayal. Hotwife / netorase are swinging, not this. */
+    private val cheatWords = rx("""\b(cheat(?:ing|ed)?|behind (?:his|her|my|your) back|(?:my|your|his|her) (?:husband|boyfriend|wife|girlfriend|fianc\w*) (?:won'?t|doesn'?t|will never|must(?: not)?|can'?t) know|(?:don'?t|never) tell (?:him|her|them|my)|cuckold\w*|\bcuck\b|\bntr\b|netorare|netori|affair)\b""")
+    /** The protagonist (or the couple) agreed to share. */
+    private val consentWords = rx("""\b(swing(?:ing|ers?)?|hot[\s-]?wif\w*|netorase|wife[\s-]?shar\w*|share (?:my|your|his|her|our) (?:wife|girlfriend|husband|boyfriend|partner)|i want to watch|i don'?t mind if you|our bull|open relationship|we agreed|you have my (?:blessing|permission)|i like watching you|watch us together)\b""")
     private val firstPerson = rx("""\b(I|me|my|I'm|I've)\b""")
+
+    /**
+     * Cheating or swinging as seen from the protagonist, or null when the lines don't say.
+     *
+     * [people] are those taking part, not someone who only narrates. A partner with someone else
+     * while the protagonist is not taking part is cuckold (NTR), unless the lines say they agreed
+     * (swinging). The protagonist taking part with their partner and someone else is swinging.
+     * The protagonist with someone else, while they have a partner who is not there, is cheating
+     * unless the lines say the partner agreed.
+     */
+    fun relationship(text: String, people: Collection<String>, cast: CastInfo): AdultCategory? {
+        val here = people.toSet()
+        val p = cast.protagonist
+        val agreed = consentWords.containsMatchIn(text)
+        val secret = cheatWords.containsMatchIn(text)
+        val partnerIn = here.any { it in cast.partners }
+        val heroIn = p != null && p in here
+        val outsider = here.any { it != p && it !in cast.partners }
+        if (p != null && cast.partners.isNotEmpty() && outsider && (partnerIn || heroIn)) {
+            return when {
+                partnerIn && heroIn && agreed -> AdultCategory.SWINGING
+                partnerIn && heroIn && secret && !agreed -> AdultCategory.CHEATING
+                partnerIn && heroIn -> AdultCategory.SWINGING
+                partnerIn && agreed && !secret -> AdultCategory.SWINGING
+                partnerIn -> AdultCategory.CUCKOLD
+                heroIn && agreed && !secret -> AdultCategory.SWINGING
+                heroIn -> AdultCategory.CHEATING
+                else -> null
+            }
+        }
+        return when {
+            agreed && !secret -> AdultCategory.SWINGING
+            secret && !agreed -> AdultCategory.CHEATING
+            else -> null
+        }
+    }
+
+    /** One of cheating, cuckold or swinging, never more than one. The cast wins over a model that ticked several. */
+    fun oneRelationship(kinds: Set<String>, text: String, people: Collection<String>, cast: CastInfo): Set<String> {
+        val rel = relationship(text, people, cast)
+        val said = kinds.filter { it == AdultCategory.CHEATING.key || it == AdultCategory.SWINGING.key || it == AdultCategory.CUCKOLD.key }.toSet()
+        if (rel == null && said.size <= 1) return kinds
+        val out = kinds.toMutableSet()
+        out -= AdultCategory.CHEATING.key
+        out -= AdultCategory.SWINGING.key
+        out -= AdultCategory.CUCKOLD.key
+        val pick = rel ?: when {
+            cast.protagonist != null && cast.protagonist in people && AdultCategory.SWINGING.key in said -> AdultCategory.SWINGING
+            AdultCategory.CHEATING.key in said && AdultCategory.CUCKOLD.key !in said -> AdultCategory.CHEATING
+            AdultCategory.CUCKOLD.key in said -> AdultCategory.CUCKOLD
+            cast.protagonist != null && cast.protagonist in people -> AdultCategory.SWINGING
+            else -> AdultCategory.CUCKOLD
+        }
+        out += pick.key
+        return out
+    }
 
     fun classify(lines: List<SpanLine>, cast: CastInfo): SceneClass {
         val all = lines.joinToString("\n") { it.text }
@@ -570,15 +861,18 @@ object AdultClassifier {
         val narrated = lines.indices.count { i -> lines[i].speaker == null && weights[i] >= 0.5f && firstPerson.containsMatchIn(lines[i].text) }
         val people = LinkedHashSet<String>()
         spoke.entries.sortedByDescending { it.value }.forEach { (k, v) -> if (v >= 2 || k == cast.protagonist) people += k }
-        cast.protagonist?.let { p -> if (narrated >= 2 && p !in people) people += p }
+        // first-person narration is the protagonist telling it, not them taking part (an NTR scene is often told that way)
+        val narratedOnly = cast.protagonist != null && narrated >= 2 && cast.protagonist !in people
+        if (narratedOnly) people += cast.protagonist!!
         // named but silent: someone the others are doing it with ("Lisa's mouth..."), counted when
         // talked about a lot; never enough on their own to make a group
-        val active = people.size
-        named.entries.sortedByDescending { it.value }.forEach { (k, v) -> if (v >= (if (active >= 2) 4 else 2) && k !in people) people += k }
-
-        val women = people.count { cast.gender[it] == 1 }
-        val men = people.count { cast.gender[it] == -1 }
-        val total = people.size
+        val voiced = people.size - if (narratedOnly) 1 else 0
+        named.entries.sortedByDescending { it.value }.forEach { (k, v) -> if (v >= (if (voiced >= 2) 4 else 2) && k !in people) people += k }
+        val counted = if (narratedOnly) people.filter { it != cast.protagonist } else people.toList()
+        val active = counted.size
+        val women = counted.count { cast.gender[it] == 1 }
+        val men = counted.count { cast.gender[it] == -1 }
+        val total = counted.size
         when {
             groupWords.containsMatchIn(all) || (active >= 4 && total >= 4) || (men >= 3 && women >= 1 && active >= 3) -> cats += AdultCategory.GROUP
             threeWords.containsMatchIn(all) || (total == 3 && active >= 2) || (total >= 4 && active >= 2) -> cats += AdultCategory.THREESOME
@@ -587,21 +881,34 @@ object AdultClassifier {
         }
         // solo only when nobody else takes part, or it's what the scene is about
         if (AdultCategory.SOLO in cats && total >= 2 && (acts.first { it.first == AdultCategory.SOLO }.second.findAll(hotText).count() < 3)) cats -= AdultCategory.SOLO
-        if (total >= 2 && women >= 2 && men == 0 && people.none { cast.gender[it] == 0 }) cats += AdultCategory.LESBIAN
-        if (total >= 2 && men >= 2 && women == 0 && people.none { cast.gender[it] == 0 }) { cats += AdultCategory.GAY; cats -= AdultCategory.VAGINAL }
-        val pairs = people.toList().let { l -> l.flatMapIndexed { i, a -> l.drop(i + 1).map { b -> setOf(a, b) } } }
+        if (total >= 2 && women >= 2 && men == 0 && counted.none { cast.gender[it] == 0 }) cats += AdultCategory.LESBIAN
+        if (total >= 2 && men >= 2 && women == 0 && counted.none { cast.gender[it] == 0 }) { cats += AdultCategory.GAY; cats -= AdultCategory.VAGINAL }
+        if (men == 2 && women == 1 && total == 3) cats += AdultCategory.MMF
+        if (women == 2 && men == 1 && total == 3) cats += AdultCategory.FFM
+        if (cast.protagonist != null && cast.protagonist in counted && counted.count { it in cast.partners } >= 2) cats += AdultCategory.HAREM
+        val pairs = counted.let { l -> l.flatMapIndexed { i, a -> l.drop(i + 1).map { b -> setOf(a, b) } } }
         if (pairs.any { it in cast.family } || (familyWords.findAll(hotText).count() >= 2 && pairs.isNotEmpty())) cats += AdultCategory.INCEST
+        val rel = relationship(all, counted, cast)
+        val relationshipTags = setOf(AdultCategory.CHEATING, AdultCategory.SWINGING, AdultCategory.CUCKOLD)
+        val said = relationshipTags.filter { it in cats }.toSet()
+        if (rel != null || said.size > 1) {
+            cats -= relationshipTags
+            cats += rel ?: when {
+                AdultCategory.SWINGING in said && cast.protagonist != null && cast.protagonist in counted -> AdultCategory.SWINGING
+                AdultCategory.CUCKOLD in said && (cast.protagonist == null || cast.protagonist !in counted) -> AdultCategory.CUCKOLD
+                else -> AdultCategory.CHEATING
+            }
+        }
         val p = cast.protagonist
-        val partnerHere = people.any { it in cast.partners }
-        val otherMan = people.any { it != p && cast.gender[it] == -1 }
-        if (cheatWords.containsMatchIn(all) || (p != null && partnerHere && otherMan && p !in people)) cats += AdultCategory.CHEATING
-        if (p != null && p !in people && AdultCategory.VOYEUR !in cats && narrated == 0 && lines.any { it.speaker == p }) {
+        if (p != null && p !in counted && AdultCategory.VOYEUR !in cats && narrated == 0 && lines.any { it.speaker == p }) {
             // the protagonist talks but isn't part of it: watching
             if (lines.count { it.speaker == p } <= 3) cats += AdultCategory.VOYEUR
         }
+        // file NTR and swinging under the protagonist even when they only narrate or are left out
+        if (p != null && p !in people && (AdultCategory.CHEATING in cats || AdultCategory.SWINGING in cats || AdultCategory.CUCKOLD in cats)) people += p
         // nothing explicit at all: kissing and touching only
         if (cats.none { it.group == "Acts" } && weights.none { it >= 1.5f }) cats += AdultCategory.FOREPLAY
-        return SceneClass(cats, people.toList())
+        return SceneClass(cats, people.toList(), Lewd.minorCue.containsMatchIn(all))
     }
 
     internal val COMMON_WORDS = setOf(

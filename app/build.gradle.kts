@@ -11,8 +11,8 @@ android {
         applicationId = "com.storyanalyser"
         minSdk = 26
         targetSdk = 36
-        versionCode = 44
-        versionName = "1.18.2"
+        versionCode = 45
+        versionName = "1.18.3"
     }
 
     signingConfigs {

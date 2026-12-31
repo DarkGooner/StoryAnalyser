@@ -1,6 +1,6 @@
 # Story Analyser
 
-**1.18.2** • [DeepSeek PC bridge, Termux shortcuts and multiple API keys](DEEPSEEK.md)
+**1.18.3** • Adult scenes are tagged from the default protagonist
 
 Android app that extracts the story from Ren'Py and RPG Maker games and shows a character
 relationship tree, dialogue by character, and the dialogue in play order.
@@ -30,6 +30,18 @@ built from the "Story Analyser mobile prototype" (Nocturne design system; option
 Imports run as a **foreground job** (notification with progress and Cancel) and survive leaving the app; a cancelled
 import resumes where it stopped. Images (including RPG Maker face sets and encrypted MV/MZ / RGSS images) load lazily.
 
+
+## 1.18.3: cheating and swinging, from the protagonist
+
+* Adult scenes are judged from the **default protagonist** (the one the tree is built on). Their partners and family, and the ties a story reading already found, are sent with every part and with the second check, including the lead-in where an agreement or a secret is said.
+* **Cheating**, **cuckold / NTR** and **swinging / hotwife** are three different tags, judged from the default protagonist. Their partner with someone else, without them agreeing, is cuckold. Them hiding a scene from their partner is cheating. Agreeing, joining or asking to watch is swinging. A scene never gets more than one of those three. DeepSeek Flash names such as `ntr` and `hotwife` map onto them.
+* More kinds a scene can carry, for the filter row: MMF, FFM, harem, double penetration, bukkake, toys, feet, rimming, rough, squirting, 69, spitroast, deepthroat, swallowing, fisting, ahegao, bareback, bondage, spanking, femdom is already there plus maledom, humiliation, blackmail, caught, filmed, hypnosis, sleep, intoxication, cnc, virgin, MILF, shower, phone or cam, sex work, teacher, boss, crossdressing, orgasm denial, oviposition, inflation, transformation, size difference, scat, netori.
+* And another set, kept as their own tags instead of being folded into a neighbour: pegging, facesitting, fingering, scissoring, throatpie, cumswap, gaping, mating press, sex machine, breeding (separate from pregnancy), choking, chastity, aphrodisiac, cuckquean, gangbang, bimbo, knotting, in heat, mpreg, sex slave, overstimulation, erotic massage, stockings, latex, marking, hair pulling, blindfold, remote toy, spit, wax play, cosplay, body writing.
+* The title and the one-line summary say the protagonist's place in the scene (taking part, left out, or agreeing).
+
+## 1.18.2: DeepSeek PC bridge
+
+* [DeepSeek PC bridge, Termux shortcuts and multiple API keys](DEEPSEEK.md)
 
 ## 1.18.0: adult scenes found by reading
 
